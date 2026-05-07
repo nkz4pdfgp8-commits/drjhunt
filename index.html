@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Upper Body">
+    <meta name="theme-color" content="#0d0d1a">
+    <title>12-Week Upper Body Program</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg: #0d0d1a;
+            --bg2: #141428;
+            --card: rgba(255,255,255,0.06);
+            --card-border: rgba(255,255,255,0.08);
+            --text: #f0f0f8;
+            --muted: rgba(240,240,248,0.45);
+            --accent-blue: #4facfe;
+            --accent-teal: #00f2fe;
+            --accent-green: #43e97b;
+            --accent-purple: #a78bfa;
+            --accent-pink: #f472b6;
+            --push: #4facfe;
+            --pull: #43e97b;
+            --cond: #f472b6;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html { background: var(--bg); }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            color: var(--text);
+            overscroll-behavior: none;
+        }
+
+        /* Subtle background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% -10%, rgba(79,172,254,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 110%, rgba(167,139,250,0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 24px);
+        }
+
+        /* Sound toggle */
+        .sound-toggle {
+            position: fixed;
+            top: calc(var(--safe-top) + 12px);
+            right: 16px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 1.1rem;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: background 0.2s;
+        }
+        .sound-toggle:active { background: rgba(255,255,255,0.12); }
+
+        /* Wake lock badge */
+        .wake-badge {
+            position: fixed;
+            top: calc(var(--safe-top) + 12px);
+            left: 16px;
+            background: rgba(67, 233, 123, 0.15);
+            border: 1px solid rgba(67, 233, 123, 0.3);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            color: var(--accent-green);
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            z-index: 50;
+            display: none;
+        }
+        .wake-badge.active { display: block; }
+
+        /* ── Progress Overview ── */
+        .progress-overview {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            margin-top: 52px;
+        }
+
+        .week-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .week-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .week-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+            transition: opacity 0.2s;
+        }
+        .week-badge:active { opacity: 0.8; }
+
+        .progress-bar-container {
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            height: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal));
+            border-radius: 8px;
+            transition: width 0.6s ease;
+        }
+
+        .progress-text {
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-align: right;
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* ── Day Selector ── */
+        .day-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .day-selector::-webkit-scrollbar { display: none; }
+
+        .day-btn {
+            flex: 1;
+            min-width: 58px;
+            padding: 12px 6px;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 0.75rem;
+            font-family: 'DM Sans', sans-serif;
+            min-height: 60px;
+        }
+        .day-btn:active { transform: scale(0.96); }
+
+        .day-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            transform: scale(1.04);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.35);
+        }
+
+        .day-btn.completed {
+            background: rgba(67,233,123,0.12);
+            border-color: rgba(67,233,123,0.35);
+        }
+
+        .day-btn .day-num {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: block;
+            line-height: 1;
+            margin-bottom: 3px;
+        }
+
+        .day-btn .day-type {
+            font-size: 0.62rem;
+            opacity: 0.75;
+            font-weight: 500;
+        }
+
+        /* ── Workout Card ── */
+        .workout-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 20px 20px 24px;
+            margin-bottom: 14px;
+        }
+
+        .workout-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .workout-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        .workout-icon.push  { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .workout-icon.pull  { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .workout-icon.conditioning { background: linear-gradient(135deg, #f472b6, #fbbf24); }
+
+        .workout-info h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 3px; }
+        .workout-info p  { font-size: 0.85rem; color: var(--muted); }
+
+        /* ── Phase Tabs ── */
+        .phase-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 18px;
+            background: rgba(0,0,0,0.25);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .phase-tab {
+            flex: 1;
+            padding: 10px 6px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.25s ease;
+            min-height: 40px;
+        }
+        .phase-tab.active {
+            background: rgba(255,255,255,0.12);
+            color: var(--text);
+        }
+        .phase-tab.completed { color: var(--accent-green); }
+
+        /* ── Timer ── */
+        .timer-section {
+            text-align: center;
+            padding: 10px 0 18px;
+        }
+
+        .timer-ring-wrap {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 12px;
+        }
+
+        .timer-ring-wrap svg {
+            position: absolute;
+            top: 0; left: 0;
+            transform: rotate(-90deg);
+        }
+
+        .timer-ring-bg { stroke: rgba(255,255,255,0.07); }
+        .timer-ring-fill {
+            stroke: var(--accent-blue);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear, stroke 0.4s ease;
+        }
+        .timer-ring-fill.rest { stroke: var(--accent-green); }
+        .timer-ring-fill.finisher { stroke: var(--accent-pink); }
+
+        .timer-inner {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-display {
+            font-size: 3.8rem;
+            font-weight: 300;
+            font-family: 'DM Mono', monospace;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .timer-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .timer-label.work { color: var(--accent-blue); }
+        .timer-label.rest { color: var(--accent-green); }
+        .timer-label.finisher-lbl { color: var(--accent-pink); }
+
+        /* ── Exercise Display ── */
+        .exercise-display {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .exercise-number {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .exercise-name {
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .round-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .round-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            transition: all 0.3s ease;
+        }
+        .round-dot.active   { background: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue); }
+        .round-dot.completed { background: var(--accent-green); }
+
+        /* ── Controls ── */
+        .controls {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .control-btn {
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 1.4rem;
+        }
+        .control-btn:active { transform: scale(0.92); }
+
+        .control-btn.primary {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(102,126,234,0.4);
+            font-size: 1.8rem;
+        }
+
+        .control-btn.secondary {
+            width: 62px;
+            height: 62px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+        }
+
+        /* ── Exercise List ── */
+        .exercise-list {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .exercise-list h3 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .exercise-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 10px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            transition: all 0.3s ease;
+        }
+        .exercise-item.active {
+            background: rgba(79,172,254,0.12);
+            border-left: 3px solid var(--accent-blue);
+            padding-left: 8px;
+        }
+        .exercise-item.completed { opacity: 0.45; }
+
+        .exercise-item .num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .exercise-item.completed .num { background: var(--accent-green); font-size: 0.7rem; }
+        .exercise-item .name { flex: 1; font-size: 0.92rem; }
+
+        /* ── Tips Card ── */
+        .tips-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+        }
+
+        .tips-card h3 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+        }
+
+        .tip-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.8);
+            line-height: 1.4;
+        }
+        .tip-item:last-child { margin-bottom: 0; }
+        .tip-icon { flex-shrink: 0; }
+
+        /* ── Week Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 100;
+            align-items: flex-end;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: #1a1a30;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px calc(var(--safe-bottom) + 20px);
+            width: 100%;
+            max-width: 480px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            margin: 0 auto 20px;
+        }
+
+        .modal h3 {
+            margin-bottom: 18px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .week-btn {
+            padding: 14px 8px;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+            min-height: 50px;
+        }
+        .week-btn:active { transform: scale(0.96); }
+        .week-btn.current { background: linear-gradient(135deg, #667eea, #764ba2); border-color: transparent; }
+        .week-btn.completed { background: rgba(67,233,123,0.12); border-color: rgba(67,233,123,0.35); }
+
+        .close-modal {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            min-height: 50px;
+        }
+
+        /* ── Celebration ── */
+        .celebration {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 40px 24px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .celebration.active { display: flex; }
+
+        .celebration-emoji {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            animation: bounce 0.6s ease infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to   { transform: translateY(-12px); }
+        }
+
+        .celebration h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 10px;
+        }
+
+        .celebration p {
+            font-size: 1rem;
+            color: var(--muted);
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .celebration button {
+            padding: 16px 44px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            min-height: 54px;
+        }
+
+        /* ── Responsive tweaks ── */
+        @media (max-width: 380px) {
+            .timer-display { font-size: 3.2rem; }
+            .timer-ring-wrap { width: 160px; height: 160px; }
+            .exercise-name { font-size: 1.25rem; }
+            .control-btn.primary { width: 72px; height: 72px; }
+            .control-btn.secondary { width: 56px; height: 56px; }
+        }
+
+        /* Prevent bounce scroll on iOS */
+        .container { -webkit-overflow-scrolling: touch; }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" id="soundToggle">🔊</button>
+    <div class="wake-badge" id="wakeBadge">⚡ Screen on</div>
+
+    <div class="container">
+        <!-- Progress Overview -->
+        <div class="progress-overview">
+            <div class="week-indicator">
+                <span class="week-title" id="weekTitle">Week 1</span>
+                <button class="week-badge" id="weekBadge">Change Week</button>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width:8.3%"></div>
+            </div>
+            <div class="progress-text" id="progressText">Week 1 of 12 • 8% complete</div>
+        </div>
+
+        <!-- Day Selector -->
+        <div class="day-selector" id="daySelector">
+            <button class="day-btn active" data-day="1"><span class="day-num">1</span><span class="day-type">Push</span></button>
+            <button class="day-btn" data-day="2"><span class="day-num">2</span><span class="day-type">Pull</span></button>
+            <button class="day-btn" data-day="3"><span class="day-num">3</span><span class="day-type">Core</span></button>
+            <button class="day-btn" data-day="4"><span class="day-num">4</span><span class="day-type">Push</span></button>
+            <button class="day-btn" data-day="5"><span class="day-num">5</span><span class="day-type">Pull</span></button>
+        </div>
+
+        <!-- Current Workout Card -->
+        <div class="workout-card">
+            <div class="workout-header">
+                <div class="workout-icon push" id="workoutIcon">💪</div>
+                <div class="workout-info">
+                    <h2 id="workoutTitle">Push Day</h2>
+                    <p id="workoutSubtitle">Chest / Shoulders / Triceps</p>
+                </div>
+            </div>
+
+            <div class="phase-tabs">
+                <button class="phase-tab active" data-phase="warmup">Warm-up</button>
+                <button class="phase-tab" data-phase="main">Main</button>
+                <button class="phase-tab" data-phase="finisher">Finisher</button>
+            </div>
+
+            <!-- Timer -->
+            <div class="timer-section">
+                <div class="timer-ring-wrap">
+                    <svg width="180" height="180" viewBox="0 0 180 180">
+                        <circle class="timer-ring-bg" cx="90" cy="90" r="80" fill="none" stroke-width="6"/>
+                        <circle class="timer-ring-fill" id="timerRing" cx="90" cy="90" r="80" fill="none" stroke-width="6"
+                            stroke-dasharray="502.65" stroke-dashoffset="0"/>
+                    </svg>
+                    <div class="timer-inner">
+                        <div class="timer-display" id="timerDisplay">1:00</div>
+                        <div class="timer-label" id="timerLabel">1 MIN EACH</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercise -->
+            <div class="exercise-display">
+                <div class="current-exercise">
+                    <div class="exercise-number" id="exerciseNumber">Exercise 1 of 5</div>
+                    <div class="exercise-name" id="exerciseName">Skipping rope</div>
+                    <div class="round-indicator" id="roundIndicator" style="display:none"></div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <button class="control-btn secondary" id="prevBtn" aria-label="Previous">⏮</button>
+                <button class="control-btn primary" id="playBtn" aria-label="Play/Pause">▶</button>
+                <button class="control-btn secondary" id="nextBtn" aria-label="Next">⏭</button>
+            </div>
+        </div>
+
+        <!-- Exercise List -->
+        <div class="exercise-list">
+            <h3 id="exerciseListTitle">Warm-up Exercises</h3>
+            <div id="exerciseListContainer"></div>
+        </div>
+
+        <!-- Tips -->
+        <div class="tips-card">
+            <h3>💡 Today's Focus</h3>
+            <div class="tip-item"><span class="tip-icon">⏱</span><span>Tempo: 3 seconds down, 1 second up</span></div>
+            <div class="tip-item"><span class="tip-icon">💪</span><span>Leave 1–2 reps in reserve — never to failure</span></div>
+            <div class="tip-item"><span class="tip-icon">📈</span><span id="weeklyTip">Week 1: Focus on form and movement patterns</span></div>
+        </div>
+    </div>
+
+    <!-- Week Selector Modal (bottom sheet) -->
+    <div class="modal-overlay" id="weekModal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <h3>Select Week</h3>
+            <div class="week-grid" id="weekGrid"></div>
+            <button class="close-modal" id="closeModal">Close</button>
+        </div>
+    </div>
+
+    <!-- Celebration -->
+    <div class="celebration" id="celebration">
+        <div class="celebration-emoji">🎉</div>
+        <h2>Workout Complete!</h2>
+        <p id="celebrationText">Day 1 done! Great work.</p>
+        <button id="celebrationBtn">Continue →</button>
+    </div>
+
+    <script>
+    // ── Workout Data ─────────────────────────────────────────────────────────
+    const workouts = {
+        1: {
+            title: "Push Day", subtitle: "Chest / Shoulders / Triceps", icon: "💪", type: "push",
+            warmup: ["Skipping rope","Arm circles","Light dumbbell raises","Press-ups (easy pace)","Shoulder mobility"],
+            main: ["Dumbbell shoulder press","Press-ups","Dumbbell chest press","Lateral raises","Overhead tricep extension"],
+            finisher: ["Skipping rope intervals"], finisherNote: "30 sec on / 30 sec off × 5"
+        },
+        2: {
+            title: "Pull Day", subtitle: "Back / Biceps", icon: "🏋️", type: "pull",
+            warmup: ["Skipping","Arm swings","Light rows","Shoulder circles","Hip hinge practice"],
+            main: ["Bent-over rows","One-arm rows","Bicep curls","Rear delt raises","Hammer curls"],
+            finisher: ["Slow bicep burnout"], finisherNote: "Light weight, controlled"
+        },
+        3: {
+            title: "Conditioning + Core", subtitle: "Full Body / Core Focus", icon: "🔥", type: "conditioning",
+            warmup: ["Skipping","Dynamic stretch","Bodyweight squats","Core activation","Light kettlebell swings"],
+            main: ["Skipping","Kettlebell swings","Plank","Goblet squats","Mountain climbers"],
+            finisher: ["Foam roll"], finisherNote: "Full upper body"
+        },
+        4: {
+            title: "Push Day (Arms)", subtitle: "Variation / Arms Emphasis", icon: "💪", type: "push",
+            warmup: ["Skipping","Shoulder circles","Light presses","Scapular press-ups","Mobility"],
+            main: ["Incline press-ups","Arnold press","Lateral raises","Tricep dips (chair)","Slow press-ups"],
+            finisher: ["Skipping intervals"], finisherNote: "30 sec on / 30 sec off × 5"
+        },
+        5: {
+            title: "Pull + Arms", subtitle: "Back / Biceps Focus", icon: "🏋️", type: "pull",
+            warmup: ["Skipping","Arm swings","Light curls","Light rows","Mobility"],
+            main: ["Rows","Slow bicep curls","Reverse curls","Upright rows","Alternating curls"],
+            finisher: ["Foam roll"], finisherNote: "Full upper body"
+        }
+    };
+
+    const weeklyTips = [
+        "Week 1–2: Focus on form and movement patterns",
+        "Week 3–4: Start adding slight weight increases",
+        "Week 5–6: Push for 1–2 more reps each set",
+        "Week 7–8: Focus on tempo — control the weight",
+        "Week 9–10: Test slightly heavier weights",
+        "Week 11–12: Peak week — best effort with perfect form"
+    ];
+
+    // Phase durations in seconds
+    const PHASE_DURATIONS = { warmup: 60, work: 40, rest: 20, finisher: 300 };
+
+    // ── State ─────────────────────────────────────────────────────────────────
+    let state = {
+        currentWeek: 1,
+        currentDay: 1,
+        currentPhase: 'warmup',
+        currentExercise: 0,
+        currentRound: 0,
+        isRunning: false,
+        isWork: true,
+        timeRemaining: 60,
+        totalTime: 60,
+        soundEnabled: true,
+        completedDays: JSON.parse(localStorage.getItem('completedDays') || '{}')
+    };
+
+    // ── Wake Lock ─────────────────────────────────────────────────────────────
+    let wakeLock = null;
+    async function requestWakeLock() {
+        if ('wakeLock' in navigator) {
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                document.getElementById('wakeBadge').classList.add('active');
+                wakeLock.addEventListener('release', () => {
+                    document.getElementById('wakeBadge').classList.remove('active');
+                });
+            } catch (_) {}
+        }
+    }
+    document.addEventListener('visibilitychange', async () => {
+        if (wakeLock !== null && document.visibilityState === 'visible') {
+            await requestWakeLock();
+        }
+    });
+
+    // ── Audio ─────────────────────────────────────────────────────────────────
+    let audioCtx;
+    function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    function playBeep(freq = 800, dur = 150, vol = 0.3) {
+        if (!state.soundEnabled) return;
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.value = freq; osc.type = 'sine';
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur / 1000);
+        osc.start(); osc.stop(audioCtx.currentTime + dur / 1000);
+    }
+    function playCompleteSound() {
+        playBeep(523, 150); setTimeout(() => playBeep(659, 150), 160); setTimeout(() => playBeep(784, 200), 320);
+    }
+    function playTransitionSound() {
+        playBeep(440, 100, 0.2); setTimeout(() => playBeep(550, 120, 0.2), 110);
+    }
+
+    // ── Timer Ring ────────────────────────────────────────────────────────────
+    const CIRCUMFERENCE = 2 * Math.PI * 80; // r=80
+
+    function updateTimerRing() {
+        const ring = document.getElementById('timerRing');
+        const ratio = state.timeRemaining / state.totalTime;
+        const offset = CIRCUMFERENCE * (1 - ratio);
+        ring.style.strokeDashoffset = offset;
+
+        ring.className = 'timer-ring-fill';
+        if (state.currentPhase === 'main' && !state.isWork) ring.classList.add('rest');
+        if (state.currentPhase === 'finisher') ring.classList.add('finisher');
+    }
+
+    // ── Timer ─────────────────────────────────────────────────────────────────
+    let timerInterval;
+
+    function formatTime(s) {
+        return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    }
+
+    function updateTimerDisplay() {
+        document.getElementById('timerDisplay').textContent = formatTime(state.timeRemaining);
+        const label = document.getElementById('timerLabel');
+        if (state.currentPhase === 'warmup') {
+            label.textContent = '1 MIN EACH'; label.className = 'timer-label';
+        } else if (state.currentPhase === 'finisher') {
+            label.textContent = 'FINISHER'; label.className = 'timer-label finisher-lbl';
+        } else {
+            label.textContent = state.isWork ? 'WORK' : 'REST';
+            label.className = `timer-label ${state.isWork ? 'work' : 'rest'}`;
+        }
+        updateTimerRing();
+    }
+
+    function setPhaseTime(phase, isWork) {
+        if (phase === 'warmup') { state.timeRemaining = 60; state.totalTime = 60; }
+        else if (phase === 'main') {
+            if (isWork) { state.timeRemaining = 40; state.totalTime = 40; }
+            else        { state.timeRemaining = 20; state.totalTime = 20; }
+        } else { state.timeRemaining = 300; state.totalTime = 300; }
+    }
+
+    function startTimer() {
+        if (state.isRunning) return;
+        state.isRunning = true;
+        initAudio();
+        requestWakeLock();
+        document.getElementById('playBtn').textContent = '⏸';
+        timerInterval = setInterval(tick, 1000);
+    }
+
+    function pauseTimer() {
+        state.isRunning = false;
+        clearInterval(timerInterval);
+        document.getElementById('playBtn').textContent = '▶';
+    }
+
+    function tick() {
+        state.timeRemaining--;
+        if (state.timeRemaining <= 3 && state.timeRemaining > 0) playBeep(600, 100);
+        if (state.timeRemaining <= 0) handleTimerComplete();
+        updateTimerDisplay();
+    }
+
+    function handleTimerComplete() {
+        playBeep(1000, 200);
+        const exercises = getCurrentExercises();
+
+        if (state.currentPhase === 'warmup') {
+            if (state.currentExercise < exercises.length - 1) {
+                state.currentExercise++;
+                setPhaseTime('warmup');
+                playTransitionSound();
+            } else {
+                state.currentPhase = 'main'; state.currentExercise = 0;
+                state.currentRound = 0; state.isWork = true;
+                setPhaseTime('main', true); updatePhaseTabs();
+                playTransitionSound();
+            }
+        } else if (state.currentPhase === 'main') {
+            if (state.isWork) {
+                state.isWork = false; setPhaseTime('main', false);
+            } else {
+                state.isWork = true; state.currentRound++;
+                if (state.currentRound >= 4) {
+                    state.currentRound = 0;
+                    if (state.currentExercise < exercises.length - 1) {
+                        state.currentExercise++;
+                        playTransitionSound();
+                    } else {
+                        state.currentPhase = 'finisher'; state.currentExercise = 0;
+                        setPhaseTime('finisher'); updatePhaseTabs();
+                        playTransitionSound();
+                    }
+                }
+                setPhaseTime('main', true);
+            }
+        } else {
+            pauseTimer(); completeWorkout(); return;
+        }
+
+        updateExerciseDisplay(); updateExerciseList();
+        updateRoundIndicator(); updateTimerDisplay();
+    }
+
+    // ── Workout Complete ──────────────────────────────────────────────────────
+    function completeWorkout() {
+        playCompleteSound();
+        const key = `${state.currentWeek}-${state.currentDay}`;
+        state.completedDays[key] = true;
+        localStorage.setItem('completedDays', JSON.stringify(state.completedDays));
+        document.getElementById('celebrationText').textContent =
+            `Week ${state.currentWeek}, Day ${state.currentDay} complete! Great work.`;
+        document.getElementById('celebration').classList.add('active');
+        updateDayButtons();
+    }
+
+    // ── UI Updates ────────────────────────────────────────────────────────────
+    function getCurrentExercises() {
+        return workouts[state.currentDay][state.currentPhase];
+    }
+
+    function updateExerciseDisplay() {
+        const exercises = getCurrentExercises();
+        document.getElementById('exerciseName').textContent = exercises[state.currentExercise];
+        document.getElementById('exerciseNumber').textContent =
+            `Exercise ${state.currentExercise + 1} of ${exercises.length}`;
+    }
+
+    function updateExerciseList() {
+        const exercises = getCurrentExercises();
+        const titles = {
+            warmup: 'Warm-up (1 min each)',
+            main: 'Main Workout (40s work / 20s rest × 4)',
+            finisher: 'Finisher'
+        };
+        document.getElementById('exerciseListTitle').textContent = titles[state.currentPhase];
+
+        let html = exercises.map((ex, i) => {
+            let cls = 'exercise-item';
+            if (i === state.currentExercise) cls += ' active';
+            if (i < state.currentExercise) cls += ' completed';
+            const numContent = i < state.currentExercise ? '✓' : i + 1;
+            return `<div class="${cls}"><div class="num">${numContent}</div><div class="name">${ex}</div></div>`;
+        }).join('');
+
+        if (state.currentPhase === 'finisher') {
+            const note = workouts[state.currentDay].finisherNote;
+            html += `<div style="font-size:0.82rem;color:var(--muted);margin-top:8px;padding-left:38px;">${note}</div>`;
+        }
+        document.getElementById('exerciseListContainer').innerHTML = html;
+    }
+
+    function updateRoundIndicator() {
+        const el = document.getElementById('roundIndicator');
+        if (state.currentPhase !== 'main') { el.style.display = 'none'; return; }
+        el.style.display = 'flex';
+        el.innerHTML = [0,1,2,3].map(i => {
+            let cls = 'round-dot';
+            if (i === state.currentRound) cls += ' active';
+            if (i < state.currentRound)  cls += ' completed';
+            return `<div class="${cls}"></div>`;
+        }).join('');
+    }
+
+    function updatePhaseTabs() {
+        document.querySelectorAll('.phase-tab').forEach(tab => {
+            tab.classList.remove('active','completed');
+            const p = tab.dataset.phase;
+            if (p === state.currentPhase) tab.classList.add('active');
+            else if ((p === 'warmup') || (p === 'main' && state.currentPhase === 'finisher'))
+                tab.classList.add('completed');
+        });
+    }
+
+    function updateWorkoutInfo() {
+        const w = workouts[state.currentDay];
+        document.getElementById('workoutTitle').textContent = w.title;
+        document.getElementById('workoutSubtitle').textContent = w.subtitle;
+        const icon = document.getElementById('workoutIcon');
+        icon.textContent = w.icon;
+        icon.className = `workout-icon ${w.type}`;
+    }
+
+    function updateDayButtons() {
+        document.querySelectorAll('.day-btn').forEach(btn => {
+            const d = parseInt(btn.dataset.day);
+            btn.classList.remove('active','completed');
+            if (d === state.currentDay) btn.classList.add('active');
+            if (state.completedDays[`${state.currentWeek}-${d}`]) btn.classList.add('completed');
+        });
+    }
+
+    function updateWeekDisplay() {
+        document.getElementById('weekTitle').textContent = `Week ${state.currentWeek}`;
+        const pct = (state.currentWeek / 12) * 100;
+        document.getElementById('progressBar').style.width = `${pct}%`;
+        document.getElementById('progressText').textContent =
+            `Week ${state.currentWeek} of 12 • ${Math.round(pct)}% complete`;
+        const tipIdx = Math.floor((state.currentWeek - 1) / 2);
+        document.getElementById('weeklyTip').textContent = weeklyTips[tipIdx];
+    }
+
+    // ── Navigation ────────────────────────────────────────────────────────────
+    function selectDay(day) {
+        pauseTimer();
+        state.currentDay = day; state.currentPhase = 'warmup';
+        state.currentExercise = 0; state.currentRound = 0;
+        state.isWork = true; state.timeRemaining = 60; state.totalTime = 60;
+        updateAll();
+    }
+
+    function selectWeek(week) {
+        state.currentWeek = week;
+        localStorage.setItem('currentWeek', week);
+        updateWeekDisplay(); updateDayButtons();
+        document.getElementById('weekModal').classList.remove('active');
+    }
+
+    function updateAll() {
+        updateWorkoutInfo(); updateDayButtons(); updatePhaseTabs();
+        updateExerciseDisplay(); updateExerciseList();
+        updateRoundIndicator(); updateTimerDisplay();
+    }
+
+    function buildWeekModal() {
+        const grid = document.getElementById('weekGrid');
+        grid.innerHTML = '';
+        for (let w = 1; w <= 12; w++) {
+            const btn = document.createElement('button');
+            btn.className = 'week-btn';
+            btn.textContent = `Week ${w}`;
+            if (w === state.currentWeek) btn.classList.add('current');
+            let allDone = true;
+            for (let d = 1; d <= 5; d++) {
+                if (!state.completedDays[`${w}-${d}`]) { allDone = false; break; }
+            }
+            if (allDone) btn.classList.add('completed');
+            btn.addEventListener('click', () => selectWeek(w));
+            grid.appendChild(btn);
+        }
+    }
+
+    // ── Event Listeners ───────────────────────────────────────────────────────
+    document.getElementById('playBtn').addEventListener('click', () => {
+        state.isRunning ? pauseTimer() : startTimer();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+        pauseTimer();
+        if (state.currentExercise > 0) {
+            state.currentExercise--; state.currentRound = 0;
+        } else if (state.currentPhase === 'main') {
+            state.currentPhase = 'warmup';
+            state.currentExercise = getCurrentExercises().length - 1;
+        } else if (state.currentPhase === 'finisher') {
+            state.currentPhase = 'main';
+            state.currentExercise = getCurrentExercises().length - 1;
+        }
+        state.isWork = true;
+        setPhaseTime(state.currentPhase, true);
+        updatePhaseTabs(); updateExerciseDisplay(); updateExerciseList();
+        updateRoundIndicator(); updateTimerDisplay();
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+        pauseTimer();
+        const exercises = getCurrentExercises();
+        if (state.currentExercise < exercises.length - 1) {
+            state.currentExercise++; state.currentRound = 0;
+        } else if (state.currentPhase === 'warmup') {
+            state.currentPhase = 'main'; state.currentExercise = 0; state.currentRound = 0;
+        } else if (state.currentPhase === 'main') {
+            state.currentPhase = 'finisher'; state.currentExercise = 0;
+        } else {
+            completeWorkout(); return;
+        }
+        state.isWork = true;
+        setPhaseTime(state.currentPhase, true);
+        updatePhaseTabs(); updateExerciseDisplay(); updateExerciseList();
+        updateRoundIndicator(); updateTimerDisplay();
+    });
+
+    document.querySelectorAll('.day-btn').forEach(btn =>
+        btn.addEventListener('click', () => selectDay(parseInt(btn.dataset.day)))
+    );
+
+    document.querySelectorAll('.phase-tab').forEach(tab =>
+        tab.addEventListener('click', () => {
+            pauseTimer();
+            state.currentPhase = tab.dataset.phase;
+            state.currentExercise = 0; state.currentRound = 0; state.isWork = true;
+            setPhaseTime(state.currentPhase, true);
+            updatePhaseTabs(); updateExerciseDisplay(); updateExerciseList();
+            updateRoundIndicator(); updateTimerDisplay();
+        })
+    );
+
+    document.getElementById('weekBadge').addEventListener('click', () => {
+        buildWeekModal(); document.getElementById('weekModal').classList.add('active');
+    });
+    document.getElementById('closeModal').addEventListener('click', () =>
+        document.getElementById('weekModal').classList.remove('active')
+    );
+    document.getElementById('weekModal').addEventListener('click', e => {
+        if (e.target.id === 'weekModal') document.getElementById('weekModal').classList.remove('active');
+    });
+
+    document.getElementById('soundToggle').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('soundToggle').textContent = state.soundEnabled ? '🔊' : '🔇';
+    });
+
+    document.getElementById('celebrationBtn').addEventListener('click', () => {
+        document.getElementById('celebration').classList.remove('active');
+        if (state.currentDay < 5) selectDay(state.currentDay + 1);
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    function init() {
+        const savedWeek = localStorage.getItem('currentWeek');
+        if (savedWeek) state.currentWeek = parseInt(savedWeek);
+        state.totalTime = 60;
+        updateWeekDisplay();
+        updateAll();
+    }
+
+    init();
+    </script>
+</body>
+</html>
