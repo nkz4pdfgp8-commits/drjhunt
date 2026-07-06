@@ -630,6 +630,7 @@
             <div class="progress-text" id="progressText">Week 1 of 12</div>
             <div class="streak-text" id="streakText"></div>
         </div>
+        <div class="streak-text" id="rotationHint" style="color:var(--muted);margin-top:-6px;">Up next in your rotation — tap another day to swap it.</div>
         <!-- Day Selector -->
         <div class="day-selector" id="daySelector">
             <button class="day-btn active" data-day="0"><span class="day-icon">💪</span><span class="day-type">Full Body</span></button>
@@ -999,6 +1000,11 @@
         const today = todayStr();
         return state.history.some(h => h.date === today && h.dayIndex === dayIndex);
     }
+    function suggestedDayIndex() {
+        if (state.history.length === 0) return 0;
+        const last = state.history[state.history.length - 1];
+        return (last.dayIndex + 1) % 3;
+    }
     // ── Build segments for current state ────────────────────────────────────
     function rebuildSegments() {
         const day = DAYS[state.dayIndex];
@@ -1171,6 +1177,7 @@
         pauseTimer();
         state.dayIndex = dayIndex;
         state.cardioMode = 'outside';
+        document.getElementById('rotationHint').style.display = 'none';
         rebuildSegments();
         renderAll();
     }
@@ -1252,11 +1259,15 @@
     document.getElementById('celebrationBtn').addEventListener('click', () => {
         document.getElementById('celebration').classList.remove('active');
         pauseTimer();
-        loadSegment(0);
+        state.dayIndex = suggestedDayIndex();
+        state.cardioMode = 'outside';
+        document.getElementById('rotationHint').style.display = 'block';
+        rebuildSegments();
         renderAll();
     });
     // ── Init ──────────────────────────────────────────────────────────────────
     function init() {
+        state.dayIndex = suggestedDayIndex();
         rebuildSegments();
         renderAll();
     }
